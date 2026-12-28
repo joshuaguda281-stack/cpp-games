@@ -6,40 +6,39 @@
 
 using namespace std;
 
-int main() {
-
-    random_device rd;
-    mt19937 gen(rd());
+// Function 1: Generate a secret number
+int generateSecretNumber() {
+    static random_device rd;
+    static mt19937 gen(rd());
     uniform_int_distribution<> dist(1, 100);
 
-    int secret = dist(gen);
-    int guess;
-    int attempts = 0;
-    const int MAX_ATTEMPTS = 7;
+    return dist(gen);
+}
 
-    string input;
-
+// Function 2: Display game introduction
+void displayIntroduction() {
     cout << "============================\n";
     cout << "     NUMBER GUESSING GAME\n";
     cout << "============================\n";
-
     cout << "Guess a number between 1 and 100.\n";
-    cout << "You have 7 attempts!\n";
+    cout << "You have 7 attempts!\n\n";
+}
 
-    while (attempts < MAX_ATTEMPTS) {
+// Function 3: Get and validate player input
+int getPlayerGuess() {
+    string input;
+    int guess;
+    char extra;
 
-        cout << "\nAttempt " << attempts + 1 << "/"
-             << MAX_ATTEMPTS << ": ";
+    while (true) {
+        cout << "Enter your guess: ";
 
-        getline(cin, input);
-
-        if (!cin) {
+        if (!getline(cin, input)) {
             cout << "\nInput ended. Goodbye!\n";
-            return 0;
+            return -1;
         }
 
         stringstream ss(input);
-        char extra;
 
         if (!(ss >> guess) || (ss >> extra)) {
             cout << "Invalid input! Enter a whole number.\n";
@@ -47,28 +46,67 @@ int main() {
         }
 
         if (guess < 1 || guess > 100) {
-            cout << "Number must be between 1 and 100.\n";
+            cout << "Enter a number between 1 and 100.\n";
             continue;
+        }
+
+        return guess;
+    }
+}
+
+// Function 4: Check the player's guess
+bool checkGuess(int guess, int secret) {
+
+    if (guess > secret) {
+        cout << "Too high!\n";
+        return false;
+    }
+
+    if (guess < secret) {
+        cout << "Too low!\n";
+        return false;
+    }
+
+    return true;
+}
+
+// Function 5: Run the game
+void playGame() {
+
+    int secret = generateSecretNumber();
+    int attempts = 0;
+    const int MAX_ATTEMPTS = 7;
+
+    displayIntroduction();
+
+    while (attempts < MAX_ATTEMPTS) {
+
+        cout << "\nAttempt " << attempts + 1
+             << "/" << MAX_ATTEMPTS << "\n";
+
+        int guess = getPlayerGuess();
+
+        if (guess == -1) {
+            return;
         }
 
         attempts++;
 
-        if (guess > secret) {
-            cout << "Too high! Try a smaller number.\n";
-        }
-        else if (guess < secret) {
-            cout << "Too low! Try a bigger number.\n";
-        }
-        else {
-            cout << "\nCONGRATULATIONS! YOU WON!\n";
-            cout << "Secret number: " << secret << "\n";
+        if (checkGuess(guess, secret)) {
+            cout << "\nYOU WON!\n";
             cout << "Attempts used: " << attempts << "\n";
-            return 0;
+            return;
         }
     }
 
     cout << "\nGAME OVER!\n";
-    cout << "The secret number was: " << secret << "\n";
+    cout << "Secret number: " << secret << "\n";
+}
+
+// Main function
+int main() {
+
+    playGame();
 
     return 0;
 }
