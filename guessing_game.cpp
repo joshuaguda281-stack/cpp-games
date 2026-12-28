@@ -1,6 +1,9 @@
 
 #include <iostream>
 #include <random>
+#include <string>
+#include <sstream>
+
 using namespace std;
 
 int main() {
@@ -9,62 +12,63 @@ int main() {
     mt19937 gen(rd());
     uniform_int_distribution<> dist(1, 100);
 
-    constexpr int maxAttempts = 7;
-    int totalScore = 0;
-    char playAgain = 'y';
+    int secret = dist(gen);
+    int guess;
+    int attempts = 0;
+    const int MAX_ATTEMPTS = 7;
 
-    cout << "========================\n";
-    cout << "   NUMBER GUESSING GAME\n";
-    cout << "========================\n";
+    string input;
 
-    while (playAgain == 'y' || playAgain == 'Y') {
-        int secret = dist(gen);
-        bool won = false;
+    cout << "============================\n";
+    cout << "     NUMBER GUESSING GAME\n";
+    cout << "============================\n";
 
-        cout << "\nGuess a number between 1 and 100! You have "
-             << maxAttempts << " attempts.\n";
+    cout << "Guess a number between 1 and 100.\n";
+    cout << "You have 7 attempts!\n";
 
-        for (int attempts = 1; attempts <= maxAttempts; attempts++) {
-            int guess;
-            cout << "\nAttempt " << attempts << "/" << maxAttempts
-                 << " - Enter your guess: ";
-            if (!(cin >> guess)) {
-                cerr << "\nInvalid input. Exiting game.\n";
-                return 1;
-            }
+    while (attempts < MAX_ATTEMPTS) {
 
-            if (guess > secret) {
-                cout << "Too high! Try again.\n";
-            }
-            else if (guess < secret) {
-                cout << "Too low! Try again.\n";
-            }
-            else {
-                int roundScore = 100 - (attempts - 1) * 10;
-                totalScore += roundScore;
-                cout << "\nCongratulations! You won!\n";
-                cout << "Attempts: " << attempts << endl;
-                cout << "Round score: " << roundScore << endl;
-                won = true;
-                break;
-            }
+        cout << "\nAttempt " << attempts + 1 << "/"
+             << MAX_ATTEMPTS << ": ";
+
+        getline(cin, input);
+
+        if (!cin) {
+            cout << "\nInput ended. Goodbye!\n";
+            return 0;
         }
 
-        if (!won) {
-            cout << "\nGame Over! You ran out of attempts.\n";
-            cout << "The number was " << secret << ".\n";
-            cout << "Round score: 0\n";
+        stringstream ss(input);
+        char extra;
+
+        if (!(ss >> guess) || (ss >> extra)) {
+            cout << "Invalid input! Enter a whole number.\n";
+            continue;
         }
 
-        cout << "Total score: " << totalScore << endl;
-        cout << "\nWould you like to play again? (y/n): ";
-        if (!(cin >> playAgain)) {
-            cerr << "\nInvalid input. Exiting game.\n";
-            return 1;
+        if (guess < 1 || guess > 100) {
+            cout << "Number must be between 1 and 100.\n";
+            continue;
+        }
+
+        attempts++;
+
+        if (guess > secret) {
+            cout << "Too high! Try a smaller number.\n";
+        }
+        else if (guess < secret) {
+            cout << "Too low! Try a bigger number.\n";
+        }
+        else {
+            cout << "\nCONGRATULATIONS! YOU WON!\n";
+            cout << "Secret number: " << secret << "\n";
+            cout << "Attempts used: " << attempts << "\n";
+            return 0;
         }
     }
 
-    cout << "\nThanks for playing!\n";
+    cout << "\nGAME OVER!\n";
+    cout << "The secret number was: " << secret << "\n";
 
     return 0;
 }
