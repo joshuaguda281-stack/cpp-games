@@ -25,6 +25,12 @@ void displayHealth(int playerHP, int monsterHP) {
 int playerAttack(int monsterHP) {
 
     int damage = generateDamage(10, 25);
+    bool criticalHit = generateDamage(1, 5) == 1;
+
+    if (criticalHit) {
+        damage *= 2;
+        cout << "\nCRITICAL HIT! You dealt double damage!\n";
+    }
 
     monsterHP -= damage;
 
@@ -36,6 +42,21 @@ int playerAttack(int monsterHP) {
     cout << "Damage dealt: " << damage << "\n";
 
     return monsterHP;
+}
+
+// Restore up to 20 health without exceeding the player's maximum
+int playerHeal(int playerHP) {
+    int healthBeforeHealing = playerHP;
+    playerHP += 20;
+
+    if (playerHP > 100) {
+        playerHP = 100;
+    }
+
+    cout << "\nYou healed for " << playerHP - healthBeforeHealing << " health.\n";
+    cout << "Player Health: " << playerHP << "\n";
+
+    return playerHP;
 }
 
 // Monster attacks player
@@ -75,7 +96,9 @@ int main() {
         displayHealth(playerHP, monsterHP);
 
         cout << "\n1. Attack\n";
-        cout << "2. Exit game\n";
+        cout << "2. Heal (restore 20 health)\n";
+        cout << "3. Inspect health\n";
+        cout << "4. Exit game\n";
         cout << "Choose an action: ";
 
         int choice;
@@ -95,6 +118,17 @@ int main() {
 
         }
         else if (choice == 2) {
+            playerHP = playerHeal(playerHP);
+
+            if (isAlive(monsterHP)) {
+                playerHP = monsterAttack(playerHP);
+            }
+
+        }
+        else if (choice == 3) {
+            displayHealth(playerHP, monsterHP);
+        }
+        else if (choice == 4) {
             cout << "You escaped the battle!\n";
             return 0;
         }
